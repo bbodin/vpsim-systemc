@@ -453,7 +453,7 @@ namespace vpsim {
             uint64 benchmarkCounter = benchmark_last_counter[benchmarkName];
             std::string baseName = statistics_files[benchmarkCounter];
             std::ofstream clear_file(baseName, std::ios::trunc);
-            LOG_GLOBAL_INFO << "Finishing the benchmark mode with baseName = " << baseName << std::endl;
+            LOG_GLOBAL_INFO << "Finishing the benchmark mode with benchmarkName = '" << benchmarkName << "' benchmarkCounter = '" << benchmarkCounter << "' baseName = '" << baseName << "'" << std::endl;
             push_stats(STATS_NONDELAYED);
             append_seg_stats(statistics_files[benchmarkCounter], STATS_NONDELAYED);
             trigger_delay_capture(ACTION_BENCHMARK_STOP , benchmarkCounter);
@@ -558,9 +558,9 @@ namespace vpsim {
             
             LOG_GLOBAL_INFO << "inside save_diff_stats flags=" << flags << std::endl;
             LOG_GLOBAL_INFO << "Logdir is " << this->getLogDirectory() << std::endl;
-            LOG_GLOBAL_INFO << "End of capture, saved to " << baseName << std::endl;
+            LOG_GLOBAL_INFO << "End of capture, saved to '" << baseName << "'" << std::endl;
 
-             std::ofstream output_stream(baseName, std::ios::app);
+            std::ofstream output_stream(baseName, std::ios::app);
 
             if (!output_stream.is_open()) {
                 LOG_GLOBAL_ERROR << "Failed to open " << baseName << std::endl;

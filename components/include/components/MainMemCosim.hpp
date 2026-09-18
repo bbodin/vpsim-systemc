@@ -313,6 +313,7 @@ namespace vpsim {
                     usleep(1);
                     if (_Stopped) {
                         LOG_GLOBAL_DEBUG(dbg1) << "[MainMemCosim] _Stopped is true." << std::endl;
+                        sc_stop();
                         break;
                     }
                 }

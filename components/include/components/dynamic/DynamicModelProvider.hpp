@@ -87,6 +87,10 @@ namespace vpsim {
         cpu->provider->sync(executed, wfi);
     }
 
+    void model_provider_shutdown() { /* TODO: Bad idea if things are processed */
+        sc_stop();
+    }
+
     /* void model_provider_main_mem_cb(void* opaque,
     		int write, void* phys, uint64_t virt, uint64_t size) {
     	ModelProviderCpu* cpu = (ModelProviderCpu*) opaque;
@@ -168,6 +172,7 @@ namespace vpsim {
             mModulePtr->set_default_read_callback(model_provider_read_cb);
             mModulePtr->set_default_write_callback(model_provider_write_cb);
             mModulePtr->set_sync_callback(model_provider_sync);
+            mModulePtr->set_shutdown_callback(model_provider_shutdown);
             mModulePtr->modelprovider_unlock(model_provider_unlock_cb, (void *) mModulePtr);
             mModulePtr->modelprovider_wait_unlock(model_provider_wait_unlock_cb, (void *) mModulePtr);
             mModulePtr->modelprovider_register_fill_bias_cb(&ModelProvider::get_cpu_biases,
