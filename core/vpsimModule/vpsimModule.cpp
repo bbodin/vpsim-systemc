@@ -17,6 +17,8 @@
 #include <functional>
 #include <utility>
 #include <algorithm>
+#include <chrono>
+#include <logger/logger.hpp>
 #include "vpsimModule.hpp"
 #include "paramManager.hpp"
 
@@ -93,7 +95,9 @@ void VpsimModule::addParameterSetModifier(const ParameterSetModifier &modifier) 
 
 
 void VpsimModule::refreshPredecessors() {
+    LOG_GLOBAL_DEBUG(dbg3) << "VpsimModule::refreshPredecessors: Refreshing " << mPredecessors.size() << " predecessors for " << mName << std::endl;
     for (auto pred: mPredecessors) {
+        LOG_GLOBAL_DEBUG(dbg3) << "VpsimModule::refreshPredecessors: Refreshing predecessor " << pred->mName << std::endl;
         pred->refreshParameters(false);
     }
 }
@@ -110,6 +114,8 @@ void VpsimModule::clearPredecessors(VpsimModule::constVpsimModuleList &&called) 
 
 
 void VpsimModule::refreshParameters(bool clear) {
+    LOG_GLOBAL_DEBUG(dbg3) << "VpsimModule::refreshParameters: Entering for module " << mName << " (clear=" << clear << ")" << std::endl;
+    auto start_time = std::chrono::high_resolution_clock::now();
     ParameterSet newExportedParam;
 
     //Clear the exported parameters and update the predecessors a first time
@@ -144,9 +150,13 @@ void VpsimModule::refreshParameters(bool clear) {
 
     //If the new exported Parameter set is different from the old one, refresh the predecessors of the module
     if (newExportedParam != mExportedParameters) {
+        LOG_GLOBAL_DEBUG(dbg3) << "VpsimModule::refreshParameters: Parameters changed for " << mName << ", refreshing predecessors" << std::endl;
         mExportedParameters = move(newExportedParam);
         refreshPredecessors();
     }
+    auto end_time = std::chrono::high_resolution_clock::now();
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count();
+    LOG_GLOBAL_DEBUG(dbg3) << "VpsimModule::refreshParameters: Completed for " << mName << " in " << duration << " ms" << std::endl;
 }
 
 

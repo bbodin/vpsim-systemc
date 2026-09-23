@@ -18,6 +18,8 @@
 #include <systemc>
 #include <utility>
 #include <utility>
+#include <chrono>
+#include <logger/logger.hpp>
 #include "paramManager.hpp"
 #include "vpsimModule.hpp"
 
@@ -34,14 +36,24 @@ namespace vpsim {
     }
 
     void ParamManager::setParameter(const string& module, const AddrSpace& as, const ModuleParameter &param) {
+        LOG_GLOBAL_DEBUG(dbg3) << "ParamManager::setParameter: Setting parameter for module " << module << std::endl;
+        auto start_time = std::chrono::high_resolution_clock::now();
         mVpsimModules.at(module)->setParameter(as, param);
         callParamUpdateHandlers();
+        auto end_time = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count();
+        LOG_GLOBAL_DEBUG(dbg3) << "ParamManager::setParameter: Completed for " << module << " in " << duration << " ms" << std::endl;
     }
 
 
     void ParamManager::setParameter(const string& module, const ModuleParameter &param) {
+        LOG_GLOBAL_DEBUG(dbg3) << "ParamManager::setParameter(no AddrSpace): Setting parameter for module " << module << std::endl;
+        auto start_time = std::chrono::high_resolution_clock::now();
         mVpsimModules.at(module)->setParameter(param);
         callParamUpdateHandlers();
+        auto end_time = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count();
+        LOG_GLOBAL_DEBUG(dbg3) << "ParamManager::setParameter(no AddrSpace): Completed for " << module << " in " << duration << " ms" << std::endl;
     }
 
 

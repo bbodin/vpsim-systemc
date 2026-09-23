@@ -440,13 +440,21 @@ namespace vpsim {
 
         static void MapIf(function<bool(VpsimIp<InPortType, OutPortType> *)> filterCond,
                           function<void(VpsimIp<InPortType, OutPortType> *)> callback) {
+            LOG_GLOBAL_DEBUG(dbg3) << "MapIf: Starting iteration over all instances" << std::endl;
+            auto start_time = std::chrono::high_resolution_clock::now();
+            int count = 0;
             for (auto typeIter = AllInstances.begin(); typeIter != AllInstances.end(); ++typeIter) {
                 for (auto objIter = typeIter->second.begin(); objIter != typeIter->second.end(); ++objIter) {
                     if (!objIter->second->isContainer() && filterCond(objIter->second)) {
+                        LOG_GLOBAL_DEBUG(dbg3) << "MapIf: Processing component " << objIter->second->getName() << std::endl;
                         callback(objIter->second);
+                        count++;
                     }
                 }
             }
+            auto end_time = std::chrono::high_resolution_clock::now();
+            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count();
+            LOG_GLOBAL_DEBUG(dbg3) << "MapIf: Completed iteration, processed " << count << " components in " << duration << " ms" << std::endl;
         }
 
         static void MapTypeIf(std::string type,

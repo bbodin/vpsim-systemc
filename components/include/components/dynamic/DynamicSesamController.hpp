@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <atomic>
 #include <csignal>
+#include <chrono>
 #include <logger/loggerCore.hpp>
 #include <core/CaptureToken.hpp>
 
@@ -336,6 +337,8 @@ namespace vpsim {
         }
 
         bool process_watch_cmd(const vector<string> &args) const {
+            LOG_GLOBAL_DEBUG(dbg3) << "process_watch_cmd: Starting" << std::endl;
+            auto start_time = std::chrono::high_resolution_clock::now();
             if (args.size() - 1 < 2) {
                 printf("Usage: watch base size\n");
                 return false;
@@ -350,15 +353,18 @@ namespace vpsim {
 
 
             // Ask all IPs to watch out for this address space !
+            LOG_GLOBAL_DEBUG(dbg3) << "process_watch_cmd: Calling MapIf for domain " << mCurrentDomain << std::endl;
             VpsimIp::MapIf(
                 [this](VpsimIp *ip) { return ip->getAttrAsUInt64("domain") == this->mCurrentDomain; },
                 [&start,&size](VpsimIp *ip) {
                     const AddrSpace as(start, start + size - 1);
                     LOG_GLOBAL_DEBUG(dbg1) << "Address space for "  << ip->getName() << " is from " << start  << " for about " << size  << std::endl;
+                    LOG_GLOBAL_DEBUG(dbg3) << "process_watch_cmd: Processing IP " << ip->getName() << std::endl;
                     // First make sure accesses reach their targets (i.e. No DMI !)
                     try {
-                        ParamManager::get().setParameter(
-                            ip->getName(), as, BlockingTLMEnabledParameter::bt_enabled);
+                         LOG_GLOBAL_DEBUG(dbg3) << "process_watch_cmd: Setting BlockingTLMEnabledParameter::bt_enabled for " << ip->getName() << std::endl;
+                         ParamManager::get().setParameter(
+                             ip->getName(), as, BlockingTLMEnabledParameter::bt_enabled);
                     } catch (exception &ex) {
                         LOG_GLOBAL_WARNING << "Fail bt_enabled with " << ip->getName() << std::endl;
                     }
@@ -370,10 +376,15 @@ namespace vpsim {
                     LOG_GLOBAL_DEBUG(dbg1) << "Done with monitoring for "  << ip->getName()  << std::endl;
                 }
             );
+            auto end_time = std::chrono::high_resolution_clock::now();
+            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count();
+            LOG_GLOBAL_DEBUG(dbg3) << "process_watch_cmd: Completed in " << duration << " ms" << std::endl;
             return true;
         }
 
         bool process_unwatch_cmd(const vector<string> &args) const {
+            LOG_GLOBAL_DEBUG(dbg3) << "process_unwatch_cmd: Starting" << std::endl;
+            auto start_time = std::chrono::high_resolution_clock::now();
             if (args.size() - 1 < 2) {
                 printf("Usage: unwatch base size\n");
                 return false;
@@ -387,24 +398,31 @@ namespace vpsim {
             LOG_GLOBAL_INFO << "Now monitoring following ranges: \n";
 
             // Ask all IPs to watch out for this address space !
+            LOG_GLOBAL_DEBUG(dbg3) << "process_unwatch_cmd: Calling MapIf for domain " << mCurrentDomain << std::endl;
             VpsimIp::MapIf(
                 [this](VpsimIp *ip) { return ip->getAttrAsUInt64("domain") == this->mCurrentDomain; },
                 // all IPs
                 [&start,&size](VpsimIp *ip) {
                     const AddrSpace as(start, start + size - 1);
+                    LOG_GLOBAL_DEBUG(dbg3) << "process_unwatch_cmd: Processing IP " << ip->getName() << " (hasDmi=" << ip->hasDmi() << ")" << std::endl;
                     // First make sure accesses reach their targets (i.e. No DMI !)
-
-                    // broken, should use default param instead.
                     try {
-                        if (ip->hasDmi())
+                        if (ip->hasDmi()) {
+                            LOG_GLOBAL_DEBUG(dbg3) << "process_unwatch_cmd: Setting BlockingTLMEnabledParameter::bt_disabled for " << ip->getName() << std::endl;
                             ParamManager::get().setParameter(
                                 ip->getName(), as, BlockingTLMEnabledParameter::bt_disabled);
+                        }
                     } catch (exception &ex) {
+                        LOG_GLOBAL_DEBUG(dbg3) << "process_unwatch_cmd: Exception setting parameter for " << ip->getName() << ": " << ex.what() << std::endl;
                     }
+                    LOG_GLOBAL_DEBUG(dbg3) << "process_unwatch_cmd: Calling removeMonitor and showMonitor for " << ip->getName() << std::endl;
                     ip->removeMonitor(start, size);
                     ip->showMonitor();
                 }
             );
+            auto end_time = std::chrono::high_resolution_clock::now();
+            auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time).count();
+            LOG_GLOBAL_DEBUG(dbg3) << "process_unwatch_cmd: Completed in " << duration << " ms" << std::endl;
             return true;
         }
 
@@ -805,9 +823,13 @@ namespace vpsim {
             } else if (cmd == "debug") {
                 res =  (process_debug_cmd(args)) ; // enable logging and setDebugLvl for each comp 
             } else if (cmd == "watch") {
+                LOG_GLOBAL_DEBUG(dbg3) << "sesamCommand: Processing watch command" << std::endl;
                 res =  (process_watch_cmd(args)) ;  // MapIf (add monitor  name)
+                LOG_GLOBAL_DEBUG(dbg3) << "sesamCommand: Completed watch command, result=" << res << std::endl;
             } else if (cmd == "unwatch") {
+                LOG_GLOBAL_DEBUG(dbg3) << "sesamCommand: Processing unwatch command" << std::endl;
                 res =  (process_unwatch_cmd(args)) ;  // MapIf (remove monitor name)
+                LOG_GLOBAL_DEBUG(dbg3) << "sesamCommand: Completed unwatch command, result=" << res << std::endl;
             } else if (cmd == "benchmark") {
                 res =  (process_start_benchmark_cmd(args)) ; //  push_non_delay_stats(); start_capture_mode();  trigger_delay(); 
             } else if (cmd == "endBenchmark") {
