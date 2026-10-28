@@ -183,12 +183,14 @@ namespace vpsim {
             if (!filename.empty()) {
             std::error_code ec;
             std::filesystem::path dir = std::filesystem::path(filename).parent_path(); // extracts "/path/to/some"
-            std::filesystem::create_directories(dir, ec);
-            if (ec) {
-                LOG_GLOBAL_WARNING << "Failed to create log directory '" << dir << "' from filename '" << filename << "' : " << ec.message() << std::endl;
-                return;
+            if  (!dir.empty()) {
+                std::filesystem::create_directories(dir, ec);
+                if (ec) {
+                    LOG_GLOBAL_WARNING << "Failed to create log directory '" << dir << "' from filename '" << filename << "' : " << ec.message() << std::endl;
+                    return;
+                }
             }
-
+            
             if (globalLogger.setStatLogName(filename)) {
                 LOG_GLOBAL_INFO << "Stats logging file set to '" << globalLogger.statLogName() << "'" << std::endl;
             } else {
