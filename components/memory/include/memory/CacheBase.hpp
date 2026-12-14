@@ -1484,7 +1484,7 @@ namespace vpsim {
             for (uint64_t i = 0; i < NbSets; i++) {
                 for (unsigned j = 0; j < Associativity; j++) {
                     AddressType BeginLineAddress = CacheLines[i].Lines[j].line.Address;
-                    AddressType EndLineAddress = BeginLineAddress + (this->CacheLinesize) - 1;
+                    AddressType EndLineAddress = BeginLineAddress + (this->CacheLineSize) - 1;
                     if ((BeginLineAddress >= Begin && BeginLineAddress <= End)
                         || (EndLineAddress >= Begin && EndLineAddress <= End)
                         || (BeginLineAddress <= Begin && Begin <= EndLineAddress)) {
