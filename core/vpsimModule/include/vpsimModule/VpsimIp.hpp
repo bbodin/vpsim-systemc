@@ -565,6 +565,13 @@ namespace vpsim {
 
         static void GatherStatsAndTerminate(vpsim::Logger& logger) { // TODO: This one terminates this is not cool 
 
+            const auto realExecutionTimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::system_clock::now() - mStartTime).count();
+            const auto simulationTimeNs = static_cast<uint64_t>(
+                sc_time_stamp().to_seconds() * 1.0e9 + 0.5);
+            WriteStat(logger.logStats(), "global", "real_execution_time", std::to_string(realExecutionTimeMs), "ms");
+            WriteStat(logger.logStats(), "global", "sc_simulation_time", std::to_string(simulationTimeNs), "ns");
+
             for (auto typeIter = AllInstances.begin(); typeIter != AllInstances.end(); ++typeIter) {
                 for (auto objIter = typeIter->second.begin(); objIter != typeIter->second.end(); ++objIter) {
                     //cout.clear(); cout<<"Collecting stats for : "<<objIter->second->getName()<<endl;
